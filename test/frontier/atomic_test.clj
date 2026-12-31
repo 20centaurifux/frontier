@@ -16,8 +16,8 @@
 (deftest advances-monotonically
   (ctr/advances-monotonically))
 
-(deftest rejects-nonpositive-advances
-  (ctr/rejects-nonpositive-advances))
+(deftest rejects-invalid-advances
+  (ctr/rejects-invalid-advances))
 
 (deftest steps-by-one
   (ctr/steps-by-one))
@@ -54,8 +54,18 @@
 (deftest concurrent-advances
   (ctr/concurrent-advances))
 
-(deftest rejects-negative-await-arguments
-  (ctr/rejects-negative-await-arguments))
+(deftest rejects-invalid-await-arguments
+  (ctr/rejects-invalid-await-arguments))
+
+(deftest rejects-invalid-initial-values
+  (doseq [initial [-1 1.5]]
+    (is (thrown? IllegalArgumentException (atomic-frontier initial)))))
+
+(deftest promotes-to-bigint-on-overflow
+  (let [frontier (atomic-frontier Long/MAX_VALUE)
+        value (f/step! frontier)]
+    (is (instance? clojure.lang.BigInt value))
+    (is (= 9223372036854775808N value (f/current frontier)))))
 
 (deftest starts-at-supplied-value
   (let [frontier (atomic-frontier 42)]

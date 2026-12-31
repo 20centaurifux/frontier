@@ -14,8 +14,8 @@
   (is (= 3 (f/advance! *frontier* 1)))
   (is (= 3 (f/current *frontier*))))
 
-(defn rejects-nonpositive-advances []
-  (doseq [n [-1 0]]
+(defn rejects-invalid-advances []
+  (doseq [n [-1 0 nil 1.5]]
     (is (thrown? IllegalArgumentException (f/advance! *frontier* n))))
   (is (= 0 (f/current *frontier*))))
 
@@ -63,7 +63,8 @@
         (run! future-cancel workers)))))
 
 (defn concurrent-steps []
-  (run-concurrently (fn [n]
+  (run-concurrently (fn
+                      [n]
                       (dotimes [_ n] (f/step! *frontier*)))
                     (repeat 4 1000))
   (is (= 4000 (f/current *frontier*))))
@@ -72,6 +73,8 @@
   (run-concurrently #(f/advance! *frontier* %) [10 50 20 30])
   (is (= 50 (f/current *frontier*))))
 
-(defn rejects-negative-await-arguments []
+(defn rejects-invalid-await-arguments []
   (is (thrown? IllegalArgumentException (f/await! *frontier* -1 0 :timeout)))
-  (is (thrown? IllegalArgumentException (f/await! *frontier* 0 -1 :timeout))))
+  (is (thrown? IllegalArgumentException (f/await! *frontier* 0 -1 :timeout)))
+  (is (thrown? IllegalArgumentException (f/await! *frontier* 1.5 0 nil)))
+  (is (thrown? IllegalArgumentException (f/await! *frontier* 1 0.5 nil))))
