@@ -40,7 +40,12 @@
   (advance! [_ n]
     (when-not (and (integer? n) (pos? n))
       (throw (IllegalArgumentException. "n must be a positive integer")))
-    (swap! state max n))
+    (loop []
+      (let [value @state]
+        (cond
+          (>= value n) value
+          (compare-and-set! state value n) n
+          :else (recur)))))
 
   (step! [_]
     (swap! state inc'))

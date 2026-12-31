@@ -16,6 +16,19 @@
 (deftest advances-monotonically
   (ctr/advances-monotonically))
 
+(deftest only-notifies-watches-on-progress
+  (let [state (.-state ^frontier.atomic.AtomicFrontier ctr/*frontier*)
+        changes (atom [])]
+    (add-watch state ::changes
+               (fn [_ _ old new]
+                 (swap! changes conj [old new])))
+    (try
+      (doseq [n [3 3 1 5]]
+        (f/advance! ctr/*frontier* n))
+      (is (= [[0 3] [3 5]] @changes))
+      (finally
+        (remove-watch state ::changes)))))
+
 (deftest rejects-invalid-advances
   (ctr/rejects-invalid-advances))
 
