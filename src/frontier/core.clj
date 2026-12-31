@@ -19,4 +19,5 @@
     "Waits up to `timeout-ms` milliseconds for the frontier to reach or exceed
     `n`. Returns the observed value, or `timeout-val` if the wait times out.
     Returns immediately if the frontier is already at or above `n`.
-    Both `n` and `timeout-ms` must be nonnegative."))
+    Both `n` and `timeout-ms` must be nonnegative integers.
+    `timeout-ms` must not exceed `Long/MAX_VALUE`."))

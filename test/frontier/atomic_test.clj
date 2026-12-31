@@ -57,6 +57,9 @@
 (deftest rejects-invalid-await-arguments
   (ctr/rejects-invalid-await-arguments))
 
+(deftest checks-timeout-bounds
+  (ctr/checks-timeout-bounds))
+
 (deftest rejects-invalid-initial-values
   (doseq [initial [-1 1.5]]
     (is (thrown? IllegalArgumentException (atomic-frontier initial)))))

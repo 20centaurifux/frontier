@@ -78,3 +78,10 @@
   (is (thrown? IllegalArgumentException (f/await! *frontier* 0 -1 :timeout)))
   (is (thrown? IllegalArgumentException (f/await! *frontier* 1.5 0 nil)))
   (is (thrown? IllegalArgumentException (f/await! *frontier* 1 0.5 nil))))
+
+(defn checks-timeout-bounds []
+  (let [too-large (inc' Long/MAX_VALUE)]
+    (is (= 0 (f/await! *frontier* 0 Long/MAX_VALUE nil)))
+    (doseq [n [0 1]]
+      (is (thrown? IllegalArgumentException (f/await! *frontier* n too-large nil))))
+    (is (= :pending (f/await! *frontier* too-large 0 :pending)))))

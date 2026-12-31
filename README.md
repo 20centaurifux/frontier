@@ -65,7 +65,7 @@ arguments.
 | --- | --- |
 | `(atomic-frontier initial)` | `initial` is a nonnegative integer and defaults to `0`. |
 | `(f/advance! frontier n)` | `n` is a positive integer. |
-| `(f/await! frontier n timeout-ms timeout-val)` | `n` and `timeout-ms` are nonnegative integers. The timeout is in milliseconds. `timeout-val` can be any value. |
+| `(f/await! frontier n timeout-ms timeout-val)` | `n` and `timeout-ms` are nonnegative integers. The timeout in milliseconds cannot exceed `Long/MAX_VALUE`. `timeout-val` can be any value. |
 
 ## Development
 

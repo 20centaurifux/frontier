@@ -3,13 +3,18 @@
   and watches to notify waiting callers."
   (:require [frontier.core :as f]))
 
-(defmacro ^:private require-nat-int-param [x]
-  `(let [value# ~x]
-     (when-not (and (integer? value#)
-                    (not (neg? value#)))
-       (throw (IllegalArgumentException.
-               (str "`" '~x "` must be a non-negative integer, got "
-                    (pr-str value#)))))))
+(defmacro ^:private require-nat-int-param
+  ([x]
+   `(require-nat-int-param ~x nil))
+  ([x max-value]
+   `(let [value# ~x
+          limit# ~max-value]
+      (when-not (and (integer? value#)
+                     (not (neg? value#))
+                     (or (nil? limit#) (<= value# limit#)))
+        (throw (IllegalArgumentException.
+                (str "`" '~x "` must be a non-negative integer"
+                     (when limit# (str " <= " limit#)))))))))
 
 (defn- await-threshold [state n timeout-ms timeout-val]
   (let [result (promise)
@@ -42,7 +47,7 @@
 
   (await! [_ n timeout-ms timeout-val]
     (require-nat-int-param n)
-    (require-nat-int-param timeout-ms)
+    (require-nat-int-param timeout-ms Long/MAX_VALUE)
     (let [value @state]
       (cond
         (>= value n) value
