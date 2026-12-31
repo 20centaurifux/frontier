@@ -10,7 +10,7 @@ progress in batches and jumps from 40 to 45.
 
 ## Getting started
 
-You can install Frontier from [Clojars](https://clojars.org/frontier).
+You can install Frontier from [Clojars](https://clojars.org/de.dixieflatline/frontier).
 
 ## Tracking progress
 
