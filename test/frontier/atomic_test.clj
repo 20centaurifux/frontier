@@ -28,8 +28,31 @@
 (deftest returns-timeout-value
   (ctr/returns-timeout-value))
 
+(defn- watch-count []
+  (count (.getWatches (.-state ^frontier.atomic.AtomicFrontier ctr/*frontier*))))
+
+(defn- wait-until-registered [expected]
+  ;; Only advance once all readers have installed their watches.
+  (let [start (System/nanoTime)]
+    (loop []
+      (cond
+        (= expected (watch-count)) true
+        (> (- (System/nanoTime) start) 2000000000) false
+        :else (do (Thread/sleep 1) (recur))))))
+
 (deftest waits-for-threshold
-  (ctr/waits-for-threshold))
+  (ctr/waits-for-threshold wait-until-registered)
+  (is (zero? (watch-count))))
+
+(deftest removes-watch-after-timeout
+  (is (= :timeout (f/await! ctr/*frontier* 1 10 :timeout)))
+  (is (zero? (watch-count))))
+
+(deftest concurrent-steps
+  (ctr/concurrent-steps))
+
+(deftest concurrent-advances
+  (ctr/concurrent-advances))
 
 (deftest rejects-negative-await-arguments
   (ctr/rejects-negative-await-arguments))
