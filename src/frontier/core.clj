@@ -10,7 +10,7 @@
   (advance! [this n]
     "Raises the frontier to `n` if `n` exceeds its current value.
     Returns the resulting value, even if it is unchanged.
-    `n` must be positive.")
+    `n` must be a positive integer.")
 
   (step! [this]
     "Increments the frontier by one and returns the new value.")

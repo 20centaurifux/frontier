@@ -5,8 +5,7 @@
 
 (defmacro ^:private require-nat-int-param
   [x]
-  `(when-not (and (integer? ~x)
-                  (>= ~x 0))
+  `(when-not (and (integer? ~x) (>= ~x 0))
      (throw (IllegalArgumentException. (str '~x " must be ")))))
 
 (deftype AtomicFrontier [state]
@@ -15,8 +14,8 @@
     @state)
 
   (advance! [_ n]
-    (when-not (and (number? n) (pos? n))
-      (throw (IllegalArgumentException. "n must be > 0")))
+    (when-not (and (integer? n) (pos? n))
+      (throw (IllegalArgumentException. "n must be a positive integer")))
     (swap! state max n))
 
   (step! [_]
