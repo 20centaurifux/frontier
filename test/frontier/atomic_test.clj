@@ -1,0 +1,40 @@
+(ns frontier.atomic-test
+  (:require [clojure.test :refer [deftest is use-fixtures]]
+            [frontier.atomic :refer [atomic-frontier]]
+            [frontier.core :as f]
+            [frontier.contract :as ctr]))
+
+(defn- with-atomic-frontier [f]
+  (binding [ctr/*frontier* (atomic-frontier)]
+    (f)))
+
+(use-fixtures :each with-atomic-frontier)
+
+(deftest starts-at-zero
+  (ctr/starts-at-zero))
+
+(deftest advances-monotonically
+  (ctr/advances-monotonically))
+
+(deftest rejects-nonpositive-advances
+  (ctr/rejects-nonpositive-advances))
+
+(deftest steps-by-one
+  (ctr/steps-by-one))
+
+(deftest returns-observed-value
+  (ctr/returns-observed-value))
+
+(deftest returns-timeout-value
+  (ctr/returns-timeout-value))
+
+(deftest waits-for-threshold
+  (ctr/waits-for-threshold))
+
+(deftest rejects-negative-await-arguments
+  (ctr/rejects-negative-await-arguments))
+
+(deftest starts-at-supplied-value
+  (let [frontier (atomic-frontier 42)]
+    (is (= 42 (f/current frontier)))
+    (is (= 43 (f/step! frontier)))))
