@@ -1,8 +1,8 @@
 # frontier
 
 Frontier is a Clojure library for tracking progress across threads. A frontier
-holds a number that can only increase. One thread can wait for a target while
-another advances the frontier.
+holds a non-negative integer that can only increase. One thread can wait for
+a target while another advances the frontier.
 
 For example, a log consumer can publish the highest offset it has processed.
 A reader waiting for offset 42 can continue even if the consumer reports
@@ -30,9 +30,12 @@ a thread-safe, in-memory implementation backed by a Clojure atom.
 ```
 
 Use `advance!` to publish an absolute position and `step!` to increment it
-by one. Both return the resulting position. If you process records out of
-order, track gaps separately. Advancing to 45 releases readers waiting for
-any earlier offset.
+by one. If the supplied position is equal to or below the current position,
+`advance!` leaves the frontier unchanged. Both operations return the resulting
+position.
+
+If you process records out of order, track gaps separately. Advancing to 45
+releases readers waiting for any earlier offset.
 
 ## Waiting for progress
 
