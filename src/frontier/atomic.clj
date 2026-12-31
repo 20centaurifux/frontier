@@ -3,10 +3,13 @@
   and watches to notify waiting callers."
   (:require [frontier.core :as f]))
 
-(defmacro ^:private require-nat-int-param
-  [x]
-  `(when-not (and (integer? ~x) (>= ~x 0))
-     (throw (IllegalArgumentException. (str '~x " must be ")))))
+(defmacro ^:private require-nat-int-param [x]
+  `(let [value# ~x]
+     (when-not (and (integer? value#)
+                    (not (neg? value#)))
+       (throw (IllegalArgumentException.
+               (str "`" '~x "` must be a non-negative integer, got "
+                    (pr-str value#)))))))
 
 (deftype AtomicFrontier [state]
   f/Frontier
