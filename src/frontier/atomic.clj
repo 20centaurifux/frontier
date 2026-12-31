@@ -11,6 +11,22 @@
                (str "`" '~x "` must be a non-negative integer, got "
                     (pr-str value#)))))))
 
+(defn- await-threshold [state n timeout-ms timeout-val]
+  (let [result (promise)
+        key    (Object.)]
+    (add-watch state key
+               (fn [_ _ _ new-value]
+                 (when (>= new-value n)
+                   (deliver result new-value))))
+    (try
+      ;; The frontier may have advanced before the watch was registered.
+      (let [value @state]
+        (when (>= value n)
+          (deliver result value)))
+      (deref result timeout-ms timeout-val)
+      (finally
+        (remove-watch state key)))))
+
 (deftype AtomicFrontier [state]
   f/Frontier
   (current [_]
@@ -27,21 +43,11 @@
   (await! [_ n timeout-ms timeout-val]
     (require-nat-int-param n)
     (require-nat-int-param timeout-ms)
-    (let [result (promise)
-          key    (Object.)]
-      (add-watch state key
-                 (fn [_ _ _ new-value]
-                   (when (>= new-value n)
-                     (deliver result new-value))))
-      (try
-        (let [current-value @state]
-          (when (>= current-value n)
-            (deliver result current-value)))
-
-        (deref result timeout-ms timeout-val)
-
-        (finally
-          (remove-watch state key))))))
+    (let [value @state]
+      (cond
+        (>= value n) value
+        (zero? timeout-ms) timeout-val
+        :else (await-threshold state n timeout-ms timeout-val)))))
 
 (alter-meta! #'->AtomicFrontier assoc :private true)
 
