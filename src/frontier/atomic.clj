@@ -19,7 +19,7 @@
     (swap! state max n))
 
   (step! [_]
-    (swap! state inc))
+    (swap! state inc'))
 
   (await! [_ n timeout-ms timeout-val]
     (require-nat-int-param n)
